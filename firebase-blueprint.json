@@ -1,0 +1,319 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "Student Profile",
+      "description": "Private student account profile, selected skills, saved internships, and roadmap progress.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Student email address (PII).",
+          "minLength": 5,
+          "maxLength": 150
+        },
+        "branch": {
+          "type": "string",
+          "description": "Engineering branch.",
+          "enum": ["CSE", "IT", "ECE", "EEE", "MECH", "OTHER"]
+        },
+        "year": {
+          "type": "string",
+          "description": "Current year of study.",
+          "enum": ["1st Year", "2nd Year", "3rd Year", "4th Year"]
+        },
+        "college": {
+          "type": "string",
+          "description": "College or university name.",
+          "maxLength": 160
+        },
+        "cgpa": {
+          "type": "number",
+          "description": "Current CGPA on a 10-point scale."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short career summary or interests.",
+          "maxLength": 500
+        },
+        "targetRole": {
+          "type": "string",
+          "description": "Target internship role.",
+          "maxLength": 120
+        },
+        "skills": {
+          "type": "array",
+          "description": "Selected skill IDs (bounded to 40)."
+        },
+        "savedInternships": {
+          "type": "array",
+          "description": "Bookmarked internship IDs (bounded to 30)."
+        },
+        "completedRoadmapSteps": {
+          "type": "array",
+          "description": "Completed learning roadmap step IDs (bounded to 80)."
+        },
+        "role": {
+          "type": "string",
+          "description": "Account role. Students may only hold the student value.",
+          "enum": ["student"]
+        },
+        "sheetSyncedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last Google Sheet sync.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "branch",
+        "year",
+        "college",
+        "cgpa",
+        "bio",
+        "targetRole",
+        "skills",
+        "savedInternships",
+        "completedRoadmapSteps",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Server-managed administrator allowlist keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "Internship": {
+      "title": "Internship Listing",
+      "description": "Publicly readable internship opportunity managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "track": {
+          "type": "string",
+          "enum": [
+            "Software",
+            "Data & AI",
+            "Cloud & DevOps",
+            "Embedded & IoT",
+            "VLSI & Electronics",
+            "Cybersecurity",
+            "Mobile",
+            "QA & Testing"
+          ]
+        },
+        "branches": {
+          "type": "array",
+          "description": "Eligible engineering branches (1 to 6)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Remote", "Hybrid", "On-site"]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "stipend": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 800
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "Core required skill IDs (1 to 20)."
+        },
+        "preferredSkills": {
+          "type": "array",
+          "description": "Bonus preferred skill IDs (0 to 15)."
+        },
+        "applyUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "company",
+        "track",
+        "branches",
+        "mode",
+        "location",
+        "duration",
+        "stipend",
+        "description",
+        "requiredSkills",
+        "preferredSkills",
+        "applyUrl",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkillOption": {
+      "title": "Skill Option",
+      "description": "Catalog of selectable technical skills and learning resources managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Programming",
+            "Web & Full-Stack",
+            "Data & AI",
+            "Cloud & DevOps",
+            "Core CS",
+            "ECE & Hardware",
+            "Embedded & IoT",
+            "Security & Testing",
+            "Tools & Soft Skills"
+          ]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "estHours": {
+          "type": "number"
+        },
+        "resourceTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "resourceUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "difficulty",
+        "estHours",
+        "resourceTitle",
+        "resourceUrl",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/students/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student profile documents accessible only to the owning student or verified admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin registry checked by Firestore rules for privileged operations."
+    },
+    "/internships/{internshipId}": {
+      "schema": { "$ref": "#/entities/Internship" },
+      "description": "Internship listings readable publicly and writable only by verified administrators."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillOption" },
+      "description": "Skill taxonomy and learning resource metadata readable publicly and writable only by verified administrators."
+    }
+  }
+}

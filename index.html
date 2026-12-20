@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillBridge – Internship Skill-Gap Platform</title>
+    <meta
+      name="description"
+      content="Internship skill-gap platform for B.Tech, IT, and ECE students. Select your skills, match with engineering internships, analyze skill gaps, and follow a structured learning roadmap."
+    />
+    <meta property="og:title" content="SkillBridge – Internship Skill-Gap Platform" />
+    <meta
+      property="og:description"
+      content="Build your engineering skill profile, get matched with internships, spot skill gaps, and follow a personalized learning roadmap."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Outfit (display), Plus Jakarta Sans (body), JetBrains Mono (data/metrics) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Apply saved theme before paint to prevent flash -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('skillbridge_theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- CDN Libraries: SheetJS (Excel export) and Chart.js (Admin charts) -->
+    <script
+      defer
+      src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+
+  <body>
+    <!-- Top Navigation Bar (3-zone contract: Brand | Links | Actions) -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#home" class="brand-link" aria-label="SkillBridge home">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="15" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.35" />
+            <rect x="16" y="15" width="6" height="6" rx="1.5" fill="currentColor" />
+            <path d="M5 15C5 9.5 9 5.5 12 5.5C15 5.5 19 9.5 19 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="12" cy="5.5" r="2.2" fill="var(--accent)" />
+          </svg>
+          <span class="brand-text">SkillBridge</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary navigation" id="primary-nav">
+          <a href="#home" class="nav-link" data-route="home">Home</a>
+          <a href="#skills" class="nav-link" data-route="skills">Skills</a>
+          <a href="#internships" class="nav-link" data-route="internships">Internships</a>
+          <a href="#analysis" class="nav-link" data-route="analysis">Analysis</a>
+          <a href="#roadmap" class="nav-link" data-route="roadmap">Roadmap</a>
+          <a href="#admin" class="nav-link hidden" data-route="admin" id="nav-admin-link">Admin</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="icon-btn"
+            aria-label="Toggle light and dark theme"
+            title="Switch theme"
+          >
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <a href="#login" class="btn btn-primary btn-sm" id="header-auth-btn">Sign in</a>
+
+          <div class="user-menu hidden" id="header-user-menu">
+            <button type="button" class="btn btn-outline btn-sm user-menu-trigger" id="user-menu-btn" aria-expanded="false" aria-haspopup="menu">
+              <span class="user-initials" id="user-initials">SB</span>
+              <span class="user-label" id="user-display-name">Student</span>
+            </button>
+            <div class="user-dropdown hidden" id="user-dropdown" role="menu">
+              <div class="dropdown-meta">
+                <strong id="dropdown-user-name">Student</strong>
+                <span id="dropdown-user-email">email@example.com</span>
+              </div>
+              <a href="#skills" class="dropdown-item" role="menuitem">My profile &amp; skills</a>
+              <a href="#roadmap" class="dropdown-item" role="menuitem">My roadmap</a>
+              <a href="#admin" class="dropdown-item hidden" id="dropdown-admin-link" role="menuitem">Admin dashboard</a>
+              <button type="button" class="dropdown-item" id="dropdown-export-btn" role="menuitem">Export Excel report</button>
+              <button type="button" class="dropdown-item danger" id="logout-btn" role="menuitem">Sign out</button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav class="mobile-drawer hidden" id="mobile-drawer" aria-label="Mobile navigation">
+        <a href="#home" class="mobile-nav-link" data-route="home">Home</a>
+        <a href="#skills" class="mobile-nav-link" data-route="skills">Skills &amp; Profile</a>
+        <a href="#internships" class="mobile-nav-link" data-route="internships">Internships</a>
+        <a href="#analysis" class="mobile-nav-link" data-route="analysis">Skill Analysis</a>
+        <a href="#roadmap" class="mobile-nav-link" data-route="roadmap">Learning Roadmap</a>
+        <a href="#admin" class="mobile-nav-link hidden" data-route="admin" id="mobile-admin-link">Admin Dashboard</a>
+        <a href="#privacy" class="mobile-nav-link" data-route="privacy">Privacy &amp; Data</a>
+        <div class="mobile-drawer-footer">
+          <a href="#login" class="btn btn-primary btn-block" id="mobile-login-btn">Sign in</a>
+          <button type="button" class="btn btn-outline btn-block hidden" id="mobile-logout-btn">Sign out</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Single-Page App Content -->
+    <main class="site-main" id="main-content">
+
+      <!-- Global inline notice for Firebase config / unverified email / offline -->
+      <div class="container">
+        <div class="alert-banner hidden" id="global-alert" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- ==================== 1. HOME ==================== -->
+      <section id="page-home" class="page-section" data-title="SkillBridge – Internship Skill-Gap Platform">
+        <div class="hero-band">
+          <div class="container hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow">For B.Tech, IT &amp; ECE Students</p>
+              <h1 class="hero-title">Close the gap between your coursework and your first engineering internship.</h1>
+              <p class="hero-subtitle">
+                Build a structured technical profile, match against curated software and electronics roles, inspect every missing core skill, and track a focused week-by-week learning roadmap.
+              </p>
+              <div class="hero-actions">
+                <a href="#skills" class="btn btn-primary btn-lg" id="hero-primary-cta">Build my skill profile</a>
+                <a href="#internships" class="btn btn-outline btn-lg">Explore internships</a>
+              </div>
+              <p class="hero-footnote">
+                Supports CSE, IT, ECE, and EEE tracks · Excel &amp; CSV exports · Optional Google Sheets record sync
+              </p>
+            </div>
+
+            <div class="hero-media">
+              <div class="media-frame hero-image-frame">
+                <img
+                  src="/src/assets/images/hero_skillbridge_campus_1797763345383.jpg"
+                  alt="Engineering students collaborating around laptops and an embedded circuit board prototype in a modern campus lab"
+                  referrerpolicy="no-referrer"
+                  loading="eager"
+                />
+                <div class="media-scrim"></div>
+                <div class="media-caption">
+                  <span class="caption-label">Software &amp; Electronics Readiness</span>
+                  <span class="caption-sub">From Data Structures &amp; Cloud to Embedded C &amp; Verilog</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Metrics Row (real catalog counts) -->
+        <div class="container">
+          <div class="metrics-strip" aria-label="Platform catalog summary">
+            <div class="metric-item">
+              <span class="metric-value tabular-nums" id="home-stat-internships">12</span>
+              <span class="metric-label">Curated internship roles</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums" id="home-stat-skills">36</span>
+              <span class="metric-label">Mapped engineering skills</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums">8</span>
+              <span class="metric-label">Career tracks (IT &amp; ECE)</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums">3</span>
+              <span class="metric-label">Export formats (XLSX, CSV, JSON)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engineering Tracks Split -->
+        <div class="container section-block">
+          <div class="section-header">
+            <h2 class="section-title">Built for both software and hardware engineering paths</h2>
+            <p class="section-desc">Choose your branch and target role to see exact core requirements rather than generic checklists.</p>
+          </div>
+          <div class="track-split">
+            <article class="card track-card">
+              <div class="track-image-wrap">
+                <img
+                  src="/src/assets/images/track_software_cloud_1797763346724.jpg"
+                  alt="Software and cloud engineering workstation displaying system architecture diagrams"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <p class="card-kicker">CSE &amp; IT Track</p>
+                <h3 class="card-title">Full-Stack, Data, Cloud &amp; Security</h3>
+                <p class="card-text">
+                  Match against Backend, Full-Stack Web, Data Science, Cloud DevOps, Android, QA Automation, and Cybersecurity roles with weighted skill scoring.
+                </p>
+                <div class="card-footer">
+                  <button type="button" class="text-link-btn" data-filter-track="Software">View software roles →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card track-card">
+              <div class="track-image-wrap">
+                <img
+                  src="/src/assets/images/track_ece_hardware_1797763347691.jpg"
+                  alt="Matte navy printed circuit board with microcontroller and oscilloscope probes"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                />
+              </div>
+              <div class="card-body">
+                <p class="card-kicker">ECE &amp; EEE Track</p>
+                <h3 class="card-title">Embedded Systems, IoT &amp; VLSI</h3>
+                <p class="card-text">
+                  Track readiness across Embedded C, RTOS, Microcontrollers, PCB Design, Signal Processing, Verilog/HDL, and connected IoT protocols.
+                </p>
+                <div class="card-footer">
+                  <button type="button" class="text-link-btn" data-filter-track="Embedded & IoT">View hardware roles →</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- 4-Step Workflow -->
+        <div class="container section-block">
+          <div class="section-header">
+            <h2 class="section-title">How SkillBridge works</h2>
+            <p class="section-desc">A four-step workflow designed to turn placement preparation into measurable weekly milestones.</p>
+          </div>
+          <div class="steps-grid">
+            <article class="step-card">
+              <span class="step-num tabular-nums">01</span>
+              <h3 class="step-title">Select your skills</h3>
+              <p class="step-text">Save your branch, semester, CGPA, and current technical skills inside your private student profile.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num tabular-nums">02</span>
+              <h3 class="step-title">Match internships</h3>
+              <p class="step-text">Every role is scored with higher weight on core required skills and clear branch compatibility.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num tabular-nums">03</span>
+              <h3 class="step-title">Inspect skill gaps</h3>
+              <p class="step-text">Review matched competencies, missing core topics, and nice-to-have differentiators side by side.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num tabular-nums">04</span>
+              <h3 class="step-title">Follow your roadmap</h3>
+              <p class="step-text">Check off curated weekly study steps, sync records to Google Sheets, and export an Excel report.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Bottom CTA Band -->
+        <div class="container section-block">
+          <div class="cta-band">
+            <div class="cta-copy">
+              <h2 class="cta-title">Ready to map your internship readiness?</h2>
+              <p class="cta-desc">Sign in to persist your skill profile, save internships, and track roadmap completion across devices.</p>
+            </div>
+            <div class="cta-actions">
+              <a href="#register" class="btn btn-primary btn-lg">Create student account</a>
+              <a href="#internships" class="btn btn-ghost-light btn-lg">Browse catalog</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. LOGIN ==================== -->
+      <section id="page-login" class="page-section hidden" data-title="Sign in – SkillBridge">
+        <div class="container auth-container">
+          <div class="card auth-card">
+            <div class="auth-header">
+              <p class="card-kicker">Student &amp; Admin Access</p>
+              <h1 class="auth-title">Sign in to SkillBridge</h1>
+              <p class="auth-subtitle">Continue to your saved skills, internship matches, and learning roadmap.</p>
+            </div>
+
+            <button type="button" class="btn btn-google btn-block" id="login-google-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="auth-divider"><span>or use email and password</span></div>
+
+            <form id="login-form" class="form-stack" novalidate>
+              <div class="form-group">
+                <label for="login-email">College or personal email</label>
+                <input type="email" id="login-email" name="email" autocomplete="email" required placeholder="student@college.edu" />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Enter your password" />
+              </div>
+              <div class="form-error hidden" id="login-error" role="alert"></div>
+              <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Sign in with email</button>
+            </form>
+
+            <div class="auth-links">
+              <button type="button" class="text-link-btn" id="forgot-password-btn">Forgot password?</button>
+              <a href="#register" class="text-link">Create an account</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. REGISTER ==================== -->
+      <section id="page-register" class="page-section hidden" data-title="Create account – SkillBridge">
+        <div class="container auth-container wide">
+          <div class="card auth-card">
+            <div class="auth-header">
+              <p class="card-kicker">New Student Onboarding</p>
+              <h1 class="auth-title">Create your SkillBridge profile</h1>
+              <p class="auth-subtitle">Your profile is stored securely in Cloud Firestore and visible only to you and authorized coordinators.</p>
+            </div>
+
+            <button type="button" class="btn btn-google btn-block" id="register-google-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              <span>Sign up quickly with Google</span>
+            </button>
+
+            <div class="auth-divider"><span>or register with email</span></div>
+
+            <form id="register-form" class="form-grid" novalidate>
+              <div class="form-group">
+                <label for="reg-name">Full name</label>
+                <input type="text" id="reg-name" name="name" required minlength="2" maxlength="100" placeholder="Aarav Sharma" />
+              </div>
+              <div class="form-group">
+                <label for="reg-email">Email address</label>
+                <input type="email" id="reg-email" name="email" autocomplete="email" required maxlength="150" placeholder="aarav@college.edu" />
+              </div>
+              <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" name="password" autocomplete="new-password" required minlength="6" placeholder="Minimum 6 characters" />
+              </div>
+              <div class="form-group">
+                <label for="reg-branch">Branch</label>
+                <select id="reg-branch" name="branch" required>
+                  <option value="CSE">CSE – Computer Science</option>
+                  <option value="IT">IT – Information Technology</option>
+                  <option value="ECE">ECE – Electronics &amp; Comm.</option>
+                  <option value="EEE">EEE – Electrical &amp; Electronics</option>
+                  <option value="MECH">MECH – Mechanical</option>
+                  <option value="OTHER">Other Engineering</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reg-year">Current year</label>
+                <select id="reg-year" name="year" required>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year" selected>3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reg-cgpa">CGPA (0–10)</label>
+                <input type="number" id="reg-cgpa" name="cgpa" min="0" max="10" step="0.01" value="8.0" />
+              </div>
+              <div class="form-group span-2">
+                <label for="reg-college">College / University</label>
+                <input type="text" id="reg-college" name="college" maxlength="160" placeholder="Institute of Engineering &amp; Technology" />
+              </div>
+              <div class="form-group span-2">
+                <label for="reg-target">Target internship role</label>
+                <input type="text" id="reg-target" name="targetRole" maxlength="120" placeholder="e.g. Full-Stack Developer Intern, Embedded Firmware Intern" />
+              </div>
+              <div class="form-error span-2 hidden" id="register-error" role="alert"></div>
+              <div class="span-2">
+                <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">Create student account</button>
+              </div>
+            </form>
+
+            <div class="auth-links center">
+              <span>Already registered?</span>
+              <a href="#login" class="text-link">Sign in</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. SKILLS & PROFILE ==================== -->
+      <section id="page-skills" class="page-section hidden" data-title="My Skills & Profile – SkillBridge">
+        <div class="container page-container">
+          <div class="page-header">
+            <div>
+              <p class="card-kicker">Student Profile</p>
+              <h1 class="page-title">Profile &amp; Skill Inventory</h1>
+              <p class="page-desc">Select the skills you currently have confidence in. Matches, gap analysis, and your roadmap update immediately.</p>
+            </div>
+            <div class="page-header-actions">
+              <button type="button" class="btn btn-outline" id="skills-sync-sheet-btn">Sync to Google Sheet</button>
+              <button type="button" class="btn btn-outline" id="skills-export-xlsx-btn">Export Excel</button>
+              <button type="button" class="btn btn-primary" id="save-profile-top-btn">Save changes</button>
+            </div>
+          </div>
+
+          <div class="skills-guest-note hidden" id="skills-guest-note">
+            <span>You are exploring in preview mode. Changes are kept locally in your browser until you sign in.</span>
+            <a href="#login" class="text-link">Sign in to save to your cloud profile →</a>
+          </div>
+
+          <div class="two-col-workspace">
+            <!-- Left: Profile Details Form -->
+            <aside class="card workspace-sidebar">
+              <div class="card-body">
+                <h2 class="card-title">Academic Details</h2>
+                <form id="profile-form" class="form-stack" novalidate>
+                  <div class="form-group">
+                    <label for="prof-name">Full name</label>
+                    <input type="text" id="prof-name" required minlength="2" maxlength="100" placeholder="Your full name" />
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="prof-branch">Branch</label>
+                      <select id="prof-branch">
+                        <option value="CSE">CSE</option>
+                        <option value="IT">IT</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="MECH">MECH</option>
+                        <option value="OTHER">OTHER</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="prof-year">Year</label>
+                      <select id="prof-year">
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-college">College / University</label>
+                    <input type="text" id="prof-college" maxlength="160" placeholder="Enter your college" />
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="prof-cgpa">CGPA (0–10)</label>
+                      <input type="number" id="prof-cgpa" min="0" max="10" step="0.01" placeholder="8.2" />
+                    </div>
+                    <div class="form-group">
+                      <label for="prof-selected-count">Selected skills</label>
+                      <input type="text" id="prof-selected-count" class="tabular-nums" readonly value="0 / 40" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-target-role">Target role</label>
+                    <input type="text" id="prof-target-role" maxlength="120" placeholder="e.g. Backend Intern" />
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-bio">Career focus &amp; projects</label>
+                    <textarea id="prof-bio" rows="3" maxlength="500" placeholder="Briefly describe key lab projects, hackathons, or internship goals."></textarea>
+                  </div>
+                  <div class="profile-meta-line" id="profile-sync-status">Not yet synced to Google Sheets</div>
+                  <button type="submit" class="btn btn-primary btn-block" id="save-profile-btn">Save profile &amp; skills</button>
+                </form>
+
+                <div class="sidebar-divider"></div>
+                <div class="export-row">
+                  <button type="button" class="btn btn-ghost btn-sm" id="skills-export-csv-btn">Download CSV</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="skills-export-json-btn">Backup JSON</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right: Categorized Skill Selector -->
+            <div class="workspace-main">
+              <div class="toolbar">
+                <div class="search-field">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="skill-search-input" placeholder="Search skills (e.g. Python, Verilog, React, RTOS)..." aria-label="Search skills" />
+                </div>
+                <div class="toolbar-right">
+                  <button type="button" class="btn btn-outline btn-sm" id="clear-skills-btn">Clear selection</button>
+                  <a href="#internships" class="btn btn-primary btn-sm">See matched internships →</a>
+                </div>
+              </div>
+
+              <div class="segmented-bar" id="skill-category-tabs" role="tablist" aria-label="Filter skills by category"></div>
+
+              <div id="skills-grid-container" class="skills-category-stack"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. INTERNSHIPS ==================== -->
+      <section id="page-internships" class="page-section hidden" data-title="Matched Internships – SkillBridge">
+        <div class="container page-container">
+          <div class="page-header">
+            <div>
+              <p class="card-kicker">Opportunity Matcher</p>
+              <h1 class="page-title">Matched Internships</h1>
+              <p class="page-desc">Sorted by weighted alignment with your profile skills (75% required core skills, 25% preferred skills).</p>
+            </div>
+            <div class="page-header-actions">
+              <button type="button" class="btn btn-outline" id="internships-export-xlsx-btn">Export matches (Excel)</button>
+              <a href="#skills" class="btn btn-primary">Update my skills</a>
+            </div>
+          </div>
+
+          <!-- Filters Toolbar -->
+          <div class="card filter-panel">
+            <div class="filter-row">
+              <div class="search-field flex-1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input type="search" id="intern-search-input" placeholder="Search role, company, or skill..." aria-label="Search internships" />
+              </div>
+
+              <select id="intern-track-filter" aria-label="Filter by track">
+                <option value="ALL">All tracks</option>
+                <option value="Software">Software</option>
+                <option value="Data & AI">Data &amp; AI</option>
+                <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                <option value="Embedded & IoT">Embedded &amp; IoT</option>
+                <option value="VLSI & Electronics">VLSI &amp; Electronics</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Mobile">Mobile</option>
+                <option value="QA & Testing">QA &amp; Testing</option>
+              </select>
+
+              <select id="intern-branch-filter" aria-label="Filter by branch">
+                <option value="ALL">All branches</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+              </select>
+
+              <select id="intern-mode-filter" aria-label="Filter by work mode">
+                <option value="ALL">Any mode</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+
+              <button type="button" class="btn btn-outline btn-sm" id="intern-saved-toggle" aria-pressed="false">Saved only</button>
+            </div>
+          </div>
+
+          <div class="results-summary-bar">
+            <span id="intern-results-count" class="tabular-nums">0 internships shown</span>
+            <button type="button" class="text-link-btn" id="intern-reset-filters">Reset filters</button>
+          </div>
+
+          <div class="internships-grid" id="internships-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. SKILL-GAP ANALYSIS ==================== -->
+      <section id="page-analysis" class="page-section hidden" data-title="Skill-Gap Analysis – SkillBridge">
+        <div class="container page-container">
+          <div class="page-header">
+            <div>
+              <p class="card-kicker">Gap Breakdown</p>
+              <h1 class="page-title">Skill-Gap Analysis</h1>
+              <p class="page-desc">Compare your current skillset directly against any internship role to prioritize what to learn next.</p>
+            </div>
+            <div class="page-header-actions">
+              <select id="analysis-internship-select" class="select-wide" aria-label="Choose internship to analyze"></select>
+              <button type="button" class="btn btn-outline" id="analysis-export-btn">Export Excel</button>
+              <a href="#roadmap" class="btn btn-primary" id="analysis-open-roadmap-btn">Open learning roadmap</a>
+            </div>
+          </div>
+
+          <div id="analysis-content"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. LEARNING ROADMAP ==================== -->
+      <section id="page-roadmap" class="page-section hidden" data-title="Learning Roadmap – SkillBridge">
+        <div class="container page-container">
+          <div class="page-header">
+            <div>
+              <p class="card-kicker">Structured Study Plan</p>
+              <h1 class="page-title">Personalized Learning Roadmap</h1>
+              <p class="page-desc">A week-by-week plan ordered by priority (core missing skills first, then preferred skills) with curated study resources.</p>
+            </div>
+            <div class="page-header-actions">
+              <select id="roadmap-internship-select" class="select-wide" aria-label="Choose target internship for roadmap"></select>
+              <button type="button" class="btn btn-outline" id="roadmap-export-xlsx-btn">Export Excel</button>
+              <button type="button" class="btn btn-outline" id="roadmap-export-csv-btn">Export CSV</button>
+            </div>
+          </div>
+
+          <div id="roadmap-summary-bar"></div>
+          <div id="roadmap-timeline" class="roadmap-timeline"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. ADMIN DASHBOARD ==================== -->
+      <section id="page-admin" class="page-section hidden" data-title="Admin Dashboard – SkillBridge">
+        <div class="container page-container">
+          <div class="admin-access-denied hidden" id="admin-access-denied">
+            <div class="card empty-state-card">
+              <h1 class="card-title">Administrator access required</h1>
+              <p class="card-text">Only accounts listed in the trusted admin registry can inspect all student profiles, edit internships, or manage the skill taxonomy.</p>
+              <div class="empty-actions">
+                <a href="#login" class="btn btn-primary">Sign in with admin account</a>
+                <a href="#home" class="btn btn-outline">Return home</a>
+              </div>
+            </div>
+          </div>
+
+          <div id="admin-workspace" class="hidden">
+            <div class="page-header">
+              <div>
+                <p class="card-kicker">Coordinator Console</p>
+                <h1 class="page-title">Admin Analytics &amp; Catalog</h1>
+                <p class="page-desc">Manage student readiness metrics, internship listings, skill options, and Google Sheet records.</p>
+              </div>
+              <div class="page-header-actions">
+                <button type="button" class="btn btn-outline" id="admin-sheet-guide-btn">Google Sheet setup</button>
+                <button type="button" class="btn btn-outline" id="admin-export-all-btn">Export full report (Excel)</button>
+                <button type="button" class="btn btn-primary" id="admin-seed-catalog-btn">Seed default catalog</button>
+              </div>
+            </div>
+
+            <!-- Admin Sub-navigation Tabs -->
+            <div class="segmented-bar admin-tabs" role="tablist" aria-label="Admin sections">
+              <button type="button" class="seg-tab active" data-admin-tab="overview">Overview &amp; Charts</button>
+              <button type="button" class="seg-tab" data-admin-tab="students">Students</button>
+              <button type="button" class="seg-tab" data-admin-tab="internships">Manage Internships</button>
+              <button type="button" class="seg-tab" data-admin-tab="skills">Manage Skills</button>
+            </div>
+
+            <!-- Tab 1: Overview & Charts -->
+            <div class="admin-tab-panel" id="admin-panel-overview">
+              <div class="metrics-strip admin-kpis">
+                <div class="metric-item">
+                  <span class="metric-value tabular-nums" id="kpi-students">0</span>
+                  <span class="metric-label">Registered students</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-value tabular-nums" id="kpi-avg-match">0%</span>
+                  <span class="metric-label">Avg. best match score</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-value tabular-nums" id="kpi-internships">0</span>
+                  <span class="metric-label">Active internships</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-value tabular-nums" id="kpi-skills">0</span>
+                  <span class="metric-label">Skill taxonomy entries</span>
+                </div>
+              </div>
+
+              <div class="charts-grid">
+                <div class="card chart-card">
+                  <div class="card-body">
+                    <h2 class="card-title">Students by Branch</h2>
+                    <p class="card-meta">Distribution across engineering disciplines</p>
+                    <div class="chart-canvas-wrap">
+                      <canvas id="chart-branch"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="card chart-card">
+                  <div class="card-body">
+                    <h2 class="card-title">Readiness Distribution</h2>
+                    <p class="card-meta">Best internship match tier per student</p>
+                    <div class="chart-canvas-wrap">
+                      <canvas id="chart-readiness"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="card chart-card span-2">
+                  <div class="card-body">
+                    <h2 class="card-title">Most Common Skill Gaps</h2>
+                    <p class="card-meta">Required skills missing most frequently across student profiles</p>
+                    <div class="chart-canvas-wrap tall">
+                      <canvas id="chart-gaps"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Students Table -->
+            <div class="admin-tab-panel hidden" id="admin-panel-students">
+              <div class="toolbar">
+                <div class="search-field">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input type="search" id="admin-student-search" placeholder="Search by name, email, or branch..." aria-label="Search students" />
+                </div>
+                <div class="toolbar-right">
+                  <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-students-btn">Refresh</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="admin-sync-all-sheets-btn">Sync students to Sheet</button>
+                </div>
+              </div>
+              <div class="card table-card">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        <th>Branch / Year</th>
+                        <th class="num">CGPA</th>
+                        <th class="num">Skills</th>
+                        <th class="num">Best Match</th>
+                        <th>Target Role</th>
+                        <th>Sheet Sync</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-students-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Manage Internships -->
+            <div class="admin-tab-panel hidden" id="admin-panel-internships">
+              <div class="toolbar">
+                <span class="toolbar-summary" id="admin-internships-count">0 internships</span>
+                <div class="toolbar-right">
+                  <button type="button" class="btn btn-primary btn-sm" id="admin-add-internship-btn">Add internship</button>
+                </div>
+              </div>
+              <div class="card table-card">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Role &amp; Company</th>
+                        <th>Track</th>
+                        <th>Branches</th>
+                        <th>Mode</th>
+                        <th class="num">Required</th>
+                        <th>Status</th>
+                        <th class="actions-col">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-internships-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Manage Skills -->
+            <div class="admin-tab-panel hidden" id="admin-panel-skills">
+              <div class="toolbar">
+                <span class="toolbar-summary" id="admin-skills-count">0 skills</span>
+                <div class="toolbar-right">
+                  <button type="button" class="btn btn-primary btn-sm" id="admin-add-skill-btn">Add skill option</button>
+                </div>
+              </div>
+              <div class="card table-card">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Skill</th>
+                        <th>Category</th>
+                        <th>Difficulty</th>
+                        <th class="num">Est. Hours</th>
+                        <th>Resource</th>
+                        <th class="actions-col">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-skills-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. PRIVACY & DATA ==================== -->
+      <section id="page-privacy" class="page-section hidden" data-title="Privacy & Data – SkillBridge">
+        <div class="container narrow-container page-container">
+          <div class="page-header">
+            <div>
+              <p class="card-kicker">Transparency &amp; Security</p>
+              <h1 class="page-title">Privacy &amp; Data Protection</h1>
+              <p class="page-desc">How SkillBridge handles student profiles, Firestore security rules, Google Sheets sync, and exports.</p>
+            </div>
+          </div>
+
+          <div class="prose-stack">
+            <article class="card prose-card">
+              <div class="card-body">
+                <h2 class="card-title">1. Strict Profile Isolation</h2>
+                <p class="card-text">
+                  Each student account can read, update, and delete only their own document under <code>/students/{uid}</code>. Other students cannot view or query your email address, CGPA, college, or selected skills. Only verified administrators listed in the server-managed admin registry can access aggregate records for placement mentoring.
+                </p>
+              </div>
+            </article>
+
+            <article class="card prose-card">
+              <div class="card-body">
+                <h2 class="card-title">2. Authentication &amp; Role Safety</h2>
+                <p class="card-text">
+                  Sign-in is handled directly by Firebase Authentication. Security rules reject any client attempt to self-assign the <code>admin</code> role, modify another user's identifier, or alter catalog entries without administrator authorization.
+                </p>
+              </div>
+            </article>
+
+            <article class="card prose-card">
+              <div class="card-body">
+                <h2 class="card-title">3. Google Sheets Sync &amp; Exports</h2>
+                <p class="card-text">
+                  When configured in <code>config.js</code>, clicking "Sync to Google Sheet" sends your profile summary (name, email, branch, year, CGPA, skills, and match metrics) to your institution's Google Apps Script Web App endpoint. Excel (<code>.xlsx</code>), CSV, and JSON exports are generated completely inside your browser using SheetJS.
+                </p>
+              </div>
+            </article>
+
+            <article class="card prose-card">
+              <div class="card-body">
+                <h2 class="card-title">4. Local Browser Storage &amp; Account Deletion</h2>
+                <p class="card-text">
+                  SkillBridge stores your light/dark theme preference and currently selected internship ID in <code>localStorage</code>. Signed-in students can permanently remove their Firestore profile record at any time below.
+                </p>
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-outline" id="privacy-export-btn">Download my data (JSON)</button>
+                  <button type="button" class="btn btn-danger-outline hidden" id="privacy-delete-account-btn">Delete my cloud profile</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-text">SkillBridge</span>
+          <span class="footer-copy">Internship Skill-Gap Platform for B.Tech, IT &amp; ECE students.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#internships">Internships</a>
+          <a href="#skills">Skills</a>
+          <a href="#roadmap">Roadmap</a>
+          <a href="#privacy">Privacy &amp; Data</a>
+          <a href="#admin" id="footer-admin-link">Admin</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Reusable Modal Overlay (Internship CRUD, Skill CRUD, Sheet Setup, Confirmations) -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-panel" id="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-title">Modal title</h2>
+          <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- App Entry Point (Pure ES6 Modules, zero build step required) -->
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

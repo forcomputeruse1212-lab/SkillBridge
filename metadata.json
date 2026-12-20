@@ -1,0 +1,6 @@
+{
+  "name": "SkillBridge",
+  "description": "Internship skill-gap platform for B.Tech, IT, and ECE students with skill matching, personalized learning roadmaps, Google Sheets sync, Excel export, and admin analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

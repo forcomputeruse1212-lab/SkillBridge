@@ -1,0 +1,240 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Hardened Helpers ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Admin check uses the trusted /admins allowlist OR verified bootstrapped admin email
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'forcomputeruse1212@gmail.com'
+      );
+    }
+
+    function isSafeOptionalUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val.size() == 0 ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*')
+      );
+    }
+
+    function isBoundedStringList(arr, minLen, maxLen) {
+      return arr is list && arr.size() >= minLen && arr.size() <= maxLen && (
+        arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 80)
+      );
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidStudentProfile(data, ownerUid) {
+      return data.keys().hasAll([
+          'uid', 'name', 'email', 'branch', 'year', 'college', 'cgpa',
+          'bio', 'targetRole', 'skills', 'savedInternships',
+          'completedRoadmapSteps', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'email', 'branch', 'year', 'college', 'cgpa',
+          'bio', 'targetRole', 'skills', 'savedInternships',
+          'completedRoadmapSteps', 'role', 'sheetSyncedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == ownerUid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 150 &&
+        data.branch in ['CSE', 'IT', 'ECE', 'EEE', 'MECH', 'OTHER'] &&
+        data.year in ['1st Year', '2nd Year', '3rd Year', '4th Year'] &&
+        data.college is string && data.college.size() <= 160 &&
+        data.cgpa is number && data.cgpa >= 0 && data.cgpa <= 10 &&
+        data.bio is string && data.bio.size() <= 500 &&
+        data.targetRole is string && data.targetRole.size() <= 120 &&
+        isBoundedStringList(data.skills, 0, 40) &&
+        isBoundedStringList(data.savedInternships, 0, 30) &&
+        isBoundedStringList(data.completedRoadmapSteps, 0, 80) &&
+        data.role == 'student' &&
+        (!('sheetSyncedAt' in data) || (data.sheetSyncedAt is string && data.sheetSyncedAt.size() <= 40)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInternship(data, docId) {
+      return data.keys().hasAll([
+          'id', 'title', 'company', 'track', 'branches', 'mode',
+          'location', 'duration', 'stipend', 'description',
+          'requiredSkills', 'preferredSkills', 'applyUrl',
+          'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'company', 'track', 'branches', 'mode',
+          'location', 'duration', 'stipend', 'description',
+          'requiredSkills', 'preferredSkills', 'applyUrl',
+          'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == docId && data.id.size() >= 2 && data.id.size() <= 64 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.company is string && data.company.size() >= 2 && data.company.size() <= 100 &&
+        data.track in [
+          'Software', 'Data & AI', 'Cloud & DevOps', 'Embedded & IoT',
+          'VLSI & Electronics', 'Cybersecurity', 'Mobile', 'QA & Testing'
+        ] &&
+        isBoundedStringList(data.branches, 1, 6) &&
+        data.mode in ['Remote', 'Hybrid', 'On-site'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 100 &&
+        data.duration is string && data.duration.size() >= 2 && data.duration.size() <= 40 &&
+        data.stipend is string && data.stipend.size() <= 60 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
+        isBoundedStringList(data.requiredSkills, 1, 20) &&
+        isBoundedStringList(data.preferredSkills, 0, 15) &&
+        isSafeOptionalUrl(data.applyUrl, 300) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSkill(data, docId) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'difficulty', 'estHours',
+          'resourceTitle', 'resourceUrl', 'description',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'category', 'difficulty', 'estHours',
+          'resourceTitle', 'resourceUrl', 'description',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == docId && data.id.size() >= 2 && data.id.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.category in [
+          'Programming', 'Web & Full-Stack', 'Data & AI', 'Cloud & DevOps',
+          'Core CS', 'ECE & Hardware', 'Embedded & IoT', 'Security & Testing',
+          'Tools & Soft Skills'
+        ] &&
+        data.difficulty in ['Beginner', 'Intermediate', 'Advanced'] &&
+        data.estHours is number && data.estHours >= 1 && data.estHours <= 300 &&
+        data.resourceTitle is string && data.resourceTitle.size() <= 140 &&
+        isSafeOptionalUrl(data.resourceUrl, 300) &&
+        data.description is string && data.description.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------- /students/{userId} (PII strictly isolated) ----------
+    match /students/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) &&
+        isVerified() &&
+        isOwner(userId) &&
+        isValidStudentProfile(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isVerified() &&
+        (isOwner(userId) || isAdmin()) &&
+        isValidStudentProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'branch', 'year', 'college', 'cgpa', 'bio', 'targetRole',
+            'skills', 'savedInternships', 'completedRoadmapSteps',
+            'sheetSyncedAt', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isVerified() && (isOwner(userId) || isAdmin());
+    }
+
+    // ---------- /admins/{userId} (Server/Console-managed role registry) ----------
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- /internships/{internshipId} (Public catalog, Admin writes) ----------
+    match /internships/{internshipId} {
+      allow get: if isValidId(internshipId);
+      allow list: if true;
+
+      allow create: if isValidId(internshipId) &&
+        isAdmin() &&
+        isValidInternship(incoming(), internshipId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(internshipId) &&
+        isAdmin() &&
+        isValidInternship(incoming(), internshipId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'company', 'track', 'branches', 'mode', 'location',
+          'duration', 'stipend', 'description', 'requiredSkills',
+          'preferredSkills', 'applyUrl', 'isActive', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(internshipId) && isAdmin();
+    }
+
+    // ---------- /skills/{skillId} (Public catalog, Admin writes) ----------
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if true;
+
+      allow create: if isValidId(skillId) &&
+        isAdmin() &&
+        isValidSkill(incoming(), skillId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(skillId) &&
+        isAdmin() &&
+        isValidSkill(incoming(), skillId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'difficulty', 'estHours',
+          'resourceTitle', 'resourceUrl', 'description', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+  }
+}
